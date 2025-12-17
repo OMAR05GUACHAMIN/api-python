@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Contactos</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        input, button { margin: 5px; padding: 8px; }
+        li { margin: 6px 0; }
+    </style>
+</head>
+<body>
+
+<h1>📇 Contactos</h1>
+
+<input id="buscar" placeholder="Buscar por nombre">
+<button onclick="buscar()">🔍 Buscar</button>
+<button onclick="cargar()">🔄 Ver todos</button>
+<input id="id" type="number" placeholder="ID">
+<input id="nombre" placeholder="Nombre">
+<input id="telefono" placeholder="Teléfono">
+<input id="email" placeholder="Email">
+<button onclick="crear()">Agregar</button>
+
+<ul id="lista"></ul>
+
+<script>
+const API = "http://127.0.0.1:8000/contactos";
+
+function cargar() {
+    fetch(API)
+        .then(r => r.json())
+        .then(data => {
+            const lista = document.getElementById("lista");
+            lista.innerHTML = "";
+            data.forEach(c => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <strong>Nombre:</strong> ${c.nombre}<br>
+                    <strong>Teléfono:</strong> ${c.telefono}<br>
+                    <strong>Email:</strong> ${c.email}
+                    <br>
+                    <button onclick="eliminar(${c.id})">❌ Eliminar</button>        
+                `;
+                lista.appendChild(li);
+            });
+        });
+}
+
+function crear() {
+    fetch(API, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            id: Number(id.value),
+            nombre: nombre.value,
+            telefono: telefono.value,
+            email: email.value
+        })
+    }).then(cargar);
+}
+
+function eliminar(id) {
+    fetch(`${API}/${id}`, { method: "DELETE" })
+        .then(cargar);
+}
+
+cargar();
+
+function buscar() {
+    const texto = document.getElementById("buscar").value;
+
+    fetch(`${API}/buscar/${texto}`)
+        .then(r => r.json())
+        .then(data => {
+            const lista = document.getElementById("lista");
+            lista.innerHTML = "";
+            data.forEach(c => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                <strong>Nombre:</strong> ${c.nombre}<br>
+                <strong>Teléfono:</strong> ${c.telefono}<br>
+                <strong>Email:</strong> ${c.email}
+                <br>
+                 <button onclick="eliminar(${c.id})">❌ Eliminar</button>
+                `;
+                lista.appendChild(li);
+            });
+        });
+}
+</script>
+
+</body>
+</html>
